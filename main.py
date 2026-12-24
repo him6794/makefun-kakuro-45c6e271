@@ -20,7 +20,7 @@ for _length in range(2, 10):
 
 
 def _popcount(x):
-    return bin(x).count("1")
+    return x.bit_count()
 
 
 def solve_grid(grid, height, width):
@@ -73,14 +73,14 @@ def solve_grid(grid, height, width):
     def _matchable(run_cells, combo, domains, fixed_ci, fixed_bit):
         """True if the combo digits can be bijectively assigned to the run
         cells respecting domains, with fixed_ci taking fixed_bit."""
-        others = [ci for ci in run_cells if ci != fixed_ci]
-        others.sort(key=lambda ci: _popcount(domains[ci] & combo))
+        others = [(domains[ci] & combo, ci) for ci in run_cells if ci != fixed_ci]
+        others.sort(key=lambda t: _popcount(t[0]))
         available = combo & ~fixed_bit
 
         def dfs(k, avail):
             if k == len(others):
                 return avail == 0
-            d = domains[others[k]] & avail
+            d = others[k][0] & avail
             while d:
                 bit = d & -d
                 d ^= bit
@@ -136,6 +136,8 @@ def solve_grid(grid, height, width):
                         d ^= bit
                         if _matchable(run_cells, mask, domains, ci, bit):
                             possible[pos] |= bit
+                            if (possible[pos] & d) == d:
+                                break
             if not any_combo:
                 return False
             for pos, ci in enumerate(run_cells):
