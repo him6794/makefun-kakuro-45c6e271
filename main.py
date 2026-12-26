@@ -124,6 +124,10 @@ def solve_grid(grid, height, width):
                 # per-cell possibilities via matching with the cell fixed
                 for pos, ci in enumerate(run_cells):
                     d = domains[ci] & mask
+                    if d and (d & (d - 1)) == 0:
+                        # singleton domain: combo already covers this cell
+                        possible[pos] |= d
+                        continue
                     while d:
                         bit = d & -d
                         d ^= bit
