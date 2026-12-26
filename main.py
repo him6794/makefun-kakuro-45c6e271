@@ -11,7 +11,7 @@ _FULL = 0x1FF  # bits 0..8 = digits 1..9
 
 # _COMBOS[(length, sum)] = list of digit bitmasks
 _COMBOS = {}
-for _length in range(2, 10):
+for _length in range(1, 10):  # length-1 runs: digit == clue (REVISE lane-7 cycle329)
     for _combo in combinations(range(1, 10), _length):
         _mask = 0
         for _d in _combo:
