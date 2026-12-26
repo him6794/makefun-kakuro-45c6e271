@@ -74,7 +74,8 @@ def solve_grid(grid, height, width):
         """True if the combo digits can be bijectively assigned to the run
         cells respecting domains, with fixed_ci taking fixed_bit."""
         others = [(domains[ci] & combo, ci) for ci in run_cells if ci != fixed_ci]
-        others.sort(key=lambda t: _popcount(t[0]))
+        if len(others) > 2:
+            others.sort(key=lambda t: t[0].bit_count())
         available = combo & ~fixed_bit
 
         def dfs(k, avail):
@@ -104,25 +105,17 @@ def solve_grid(grid, height, width):
             run_cells, combos = runs[rid]
             possible = [0] * len(run_cells)  # per-cell digit union
             any_combo = False
+            _union = 0
+            for ci in run_cells:
+                _union |= domains[ci]
             for mask in combos:
                 # cheap filters: assigned cells in combo, every cell can
                 # take some digit, every digit can go somewhere
                 ok = True
-                for ci in run_cells:
-                    d = domains[ci]
-                    if not (mask & d):
-                        ok = False
-                        break
-                    if d & (d - 1) == 0 and not (mask & d):
-                        ok = False
-                        break
-                if not ok:
+                if mask & ~_union:
                     continue
-                mm = mask
-                while mm:
-                    bit = mm & -mm
-                    mm ^= bit
-                    if not any(domains[ci] & bit for ci in run_cells):
+                for ci in run_cells:
+                    if not (mask & domains[ci]):
                         ok = False
                         break
                 if not ok:
@@ -154,8 +147,8 @@ def solve_grid(grid, height, width):
                             stack.append(orid)
         return True
 
-    def search(domains):
-        if not propagate(domains, list(range(len(runs)))):
+    def search(domains, queue):
+        if not propagate(domains, queue):
             return None
         # MRV: unassigned cell with fewest candidates
         target = -1
@@ -177,12 +170,12 @@ def solve_grid(grid, height, width):
             d ^= bit
             child = domains[:]
             child[target] = bit
-            result = search(child)
+            result = search(child, cell_runs[target])
             if result is not None:
                 return result
         return None
 
-    solved = search([_FULL] * n)
+    solved = search([_FULL] * n, list(range(len(runs))))
     if solved is None:
         return None
     out = [row[:] for row in grid]
