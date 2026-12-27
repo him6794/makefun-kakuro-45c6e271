@@ -129,6 +129,8 @@ def solve_grid(grid, height, width):
                         # singleton domain: combo already covers this cell
                         possible[pos] |= d
                         continue
+                    if (possible[pos] & d) == d:
+                        continue
                     while d:
                         bit = d & -d
                         d ^= bit
