@@ -73,13 +73,20 @@ def solve_grid(grid, height, width):
     def _matchable(run_cells, combo, domains, fixed_ci, fixed_bit):
         """True if the combo digits can be bijectively assigned to the run
         cells respecting domains, with fixed_ci taking fixed_bit."""
-        others = [((domains[ci] & combo).bit_count(), domains[ci] & combo, ci)
-                  for ci in run_cells if ci != fixed_ci]
+        others = []
+        for ci in run_cells:
+            if ci != fixed_ci:
+                _dm = domains[ci] & combo
+                others.append((_dm.bit_count(), _dm, ci))
         if len(others) > 2:
             others.sort()
         available = combo & ~fixed_bit
         if len(others) == 1:
             return (others[0][1] & available) == available
+        if len(others) == 2:
+            _a = others[0][1] & available
+            return bool(_a) and bool(others[1][1] & available) \
+                and (_a | (others[1][1] & available)) == available
 
         def dfs(k, avail):
             if k == len(others):
