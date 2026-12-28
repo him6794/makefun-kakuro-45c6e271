@@ -78,6 +78,8 @@ def solve_grid(grid, height, width):
         if len(others) > 2:
             others.sort()
         available = combo & ~fixed_bit
+        if len(others) == 1:
+            return (others[0][1] & available) == available
 
         def dfs(k, avail):
             if k == len(others):
