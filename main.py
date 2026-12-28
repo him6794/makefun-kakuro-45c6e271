@@ -78,8 +78,6 @@ def solve_grid(grid, height, width):
         if len(others) > 2:
             others.sort()
         available = combo & ~fixed_bit
-        if len(others) == 1:
-            return bool(others[0][1] & available)
 
         def dfs(k, avail):
             if k == len(others):
@@ -165,7 +163,7 @@ def solve_grid(grid, height, width):
         for ci in range(n):
             d = domains[ci]
             if d & (d - 1) != 0:  # more than one bit
-                cnt = _popcount(d)
+                cnt = d.bit_count()
                 if cnt < target_count:
                     target = ci
                     target_count = cnt
