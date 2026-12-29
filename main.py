@@ -169,10 +169,11 @@ def solve_grid(grid, height, width):
         # MRV: unassigned cell with fewest candidates
         target = -1
         target_count = 10
+        _bc = int.bit_count
         for ci in range(n):
             d = domains[ci]
             if d & (d - 1) != 0:  # more than one bit
-                cnt = d.bit_count()
+                cnt = _bc(d)
                 if cnt < target_count:
                     target = ci
                     target_count = cnt
